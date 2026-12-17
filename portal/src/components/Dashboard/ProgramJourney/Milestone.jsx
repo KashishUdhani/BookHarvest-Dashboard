@@ -1,6 +1,6 @@
-import React from "react";
 
-const Milestone = ({ step, index }) => {
+
+const Milestone = ({ step }) => {
   const { title, status } = step;
   return (
     <div className="milestone">

@@ -1,6 +1,7 @@
-import React from "react";
+import {useState} from "react";
 
 const RecentActivity = ({ activities }) => {
+  const [all,setAll]=useState(false);
   return (
     <div className="recent-activity-card">
       <div className="recent-activity">
@@ -10,14 +11,11 @@ const RecentActivity = ({ activities }) => {
             Recent Activity
           </h2>
 
-          <button className="view-all-activity">
-            View all activity
-            <span>→</span>
-          </button>
+          {activities.length > 3 && <button className="view-all-activity" onClick={()=>setAll(!all)}>{all?"Show less":"View all activity"}</button>}
         </div>
 
         <div className="activity-list">
-          {activities.map((activity) => (
+          {(all?activities:activities.slice(0,3)).map((activity) => (
             <div className="activity-item" key={activity.id}>
 
               <div className={`activity-icon ${activity.status}`}>
@@ -30,7 +28,7 @@ const RecentActivity = ({ activities }) => {
                 </p>
 
                 <p className="activity-date">
-                  {activity.date} · {activity.time}
+                  {activity.date}
                 </p>
               </div>
 

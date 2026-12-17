@@ -1,148 +1,40 @@
-import React from "react";
-import { useEffect, useState } from "react";
-import ProgramJourney from "./ProgramJourney/ProgramJourney";
-import CurrentStep from "./CurrentStep";
-import RecentActivity from "./RecentActivity";
+import ProgramJourney from './ProgramJourney/ProgramJourney'
+import CurrentStep from './CurrentStep'
+import RecentActivity from './RecentActivity'
+import ExportButtons from '../ExportButtons'
+import MaterialsSummary from '../MaterialsSummary'
+import {SurveyForm,EnrollmentForm} from '../Tasks'
+import {record,journey,stagePatch,enrollmentPatch} from '../../lib/records'
 
-const steps = [
-  {
-    id: 1,
-    title: "Service Agreement Information",
-    status: "completed",
-    description:
-      "You've successfully submitted your program information. Our team is now reviewing your details.",
-    actionText: "View Submission",
-  },
-  {
-    id: 2,
-    title: "Service Agreement",
-    status: "current",
-    description:
-      "We're preparing your Service Agreement. Once it's ready, you'll be able to review and sign it here.",
-    actionText: "View Agreement",
-  },
-  {
-    id: 3,
-    title: "Invoice",
-    status: "upcoming",
-    description:
-      "After your Service Agreement is signed, we'll generate your invoice for the first payment.",
-    actionText: "View Invoice",
-  },
-  {
-    id: 4,
-    title: "Enrollment",
-    status: "upcoming",
-    description:
-      "You'll submit the number of students participating so we can prepare the correct number of books.",
-    actionText: "Complete Enrollment",
-  },
-  {
-    id: 5,
-    title: "Materials Preparation",
-    status: "upcoming",
-    description:
-      "Our team will carefully prepare your books, backpacks, and program materials for delivery.",
-    actionText: "Track Progress",
-  },
-  {
-    id: 6,
-    title: "Delivery & Program Launch",
-    status: "upcoming",
-    description:
-      "Your materials are on their way! Once delivered, you'll be ready to launch your Summer Books on Break program.",
-    actionText: "Track Delivery",
-  },
-  {
-    id: 7,
-    title: "Program Complete",
-    status: "upcoming",
-    description:
-      "Congratulations! Your program has been completed. We'll invite you to share your feedback and celebrate your impact.",
-    actionText: "View Summary",
-  },
-];
-
-const activities = [
-  {
-    id: 1,
-    title: "Service Agreement Information submitted",
-    date: "May 19, 2025",
-    time: "10:24 AM",
-    status: "completed"
-  },
-  {
-    id: 2,
-    title: "Agreement generated",
-    date: "May 19, 2025",
-    time: "10:28 AM",
-    status: "waiting"
-  },
-  {
-    id: 3,
-    title: "Waiting for your signature",
-    date: "May 19, 2025",
-    time: "10:28 AM",
-    status: "waiting",
-    badge: "Waiting"
+const instructions=['Book Harvest is preparing your agreement.','Sign the agreement separately, then record its status here.','Your invoice is awaiting payment.','Enter student counts and addresses for each site.','Your materials are being prepared.','Your materials are ready for shipment.','Share your experience with Book Harvest.','Thank you for participating in Books on Break.']
+export default function Dashboard({partner:p,update,catalog}){
+  const data=record(p)
+  const steps=journey(p).map(s=>({...s,description:instructions[s.id],actionText:s.id===1?'Mark as signed':null}))
+  function submit(id,patch,{advance}){
+    if(id!==p.id)return false
+    if(patch.sites)return update(p,{...enrollmentPatch(p,patch.sites),...(advance?stagePatch('Materials Preparation'):{})},advance?'Enrollment submitted':'Enrollment draft saved')
+    return update(p,{...patch,...stagePatch('Completed')},'Survey submitted')
   }
-];
-
-const Dashboard = () => {
-  const [isVisible, setIsVisible] = useState(false);
-  const [showLogo, setShowLogo] = useState(false);
-  const [visible, setVisible] = useState(false);
-
-useEffect(() => {
-  requestAnimationFrame(() => {
-    setVisible(true);
-  });
-}, []);
-  
-
-  useEffect(() => {
-    const frame = requestAnimationFrame(() => {
-      setIsVisible(true);
-    });
-    return () => cancelAnimationFrame(frame);
-  }, []);
-
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      setShowLogo(true);
-    }, 3500);
-  }, []);
-
-  return (
-<main className={`dashboard-page ${visible ? "dashboard-visible" : ""}`}>
-      <aside className="dashboard-sidebar">
-        <div className="sidebar-logo">
-          <img src="bookharvest-logo.png" alt="Book Harvest Logo" />
-        </div>
-
-        <nav className="sidebar-navigation">
-          <div className="sidebar-item active">Dashboard</div>
-          <div className="sidebar-item">My Program</div>
-          <div className="sidebar-item">Documents</div>
-          <div className="sidebar-item">Resources</div>
-          <div className="sidebar-item">Help</div>
-        </nav>
-      </aside>
-
-      <section className="dashboard-content">
-  
-            <CurrentStep steps={steps}/>
-    
-       
- 
-            <RecentActivity activities={activities}/>
-
-
-            <ProgramJourney steps={steps}/>
-
+  return <main className="dashboard-page dashboard-visible">
+    <aside className="dashboard-sidebar">
+      <div className="sidebar-logo"><img src="/bookharvest-logo.png" alt="Book Harvest"/></div>
+      <nav className="sidebar-navigation">
+        <strong>{p.organization}</strong>
+        <button className="sidebar-item active" onClick={()=>window.scrollTo(0,0)}>Dashboard</button>
+        <button className="sidebar-item" onClick={()=>document.getElementById('record').scrollIntoView()}>My record</button>
+        <button className="sidebar-item" onClick={()=>catalog()}>Book catalog</button>
+      </nav>
+    </aside>
+    <section className="dashboard-content">
+      <CurrentStep steps={steps} onAction={()=>update(p,stagePatch('Awaiting Payment'),'Agreement marked signed')}/>
+      <ProgramJourney steps={steps}/>
+      <section className="bh-tasks partner-detail-card" id="record">
+        {p.currentStage==='Enrollment'?<EnrollmentForm partner={data} onUpdatePartner={submit} onBrowseSpan={catalog}/>:
+         p.currentStage==='Survey'?<SurveyForm partner={data} onUpdatePartner={submit}/>:<MaterialsSummary partner={data} onBrowseSpan={catalog}/>}
+        <h3>My record</h3><p>{p.primaryContact} · {p.email}</p>
+        <ExportButtons partners={[data]} audience="partner"/>
       </section>
-    </main>
-  );
-};
-
-export default Dashboard;
+      <RecentActivity activities={p.activities.map(a=>({...a,status:'completed'}))}/>
+    </section>
+  </main>
+}

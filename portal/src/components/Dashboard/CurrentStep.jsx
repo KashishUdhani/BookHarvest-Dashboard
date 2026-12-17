@@ -1,6 +1,6 @@
-import React from "react";
 
-const CurrentStep = ({ steps }) => {
+
+const CurrentStep = ({ steps, onAction }) => {
   const currentStep = steps.find((step) => step.status === "current");
 
   const { title, description, actionText } = currentStep;
@@ -14,10 +14,10 @@ const CurrentStep = ({ steps }) => {
         <h2 className="current-step-title">{title}</h2>
         <p className="current-step-description">{description}</p>
 
-        <button className="current-step-button">
+        {actionText && <button className="current-step-button" onClick={onAction}>
           {actionText}
-          <span>→</span>
-        </button>
+          <span aria-hidden="true">→</span>
+        </button>}
       </div>
     </div>
   );

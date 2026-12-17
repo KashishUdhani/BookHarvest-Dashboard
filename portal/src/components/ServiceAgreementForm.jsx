@@ -1,4 +1,5 @@
-import React from "react";
+
+import { createPartner } from "../services/partnerService";
 import { useState } from "react";
 
 const ServiceAgreementForm = ({ onComplete }) => {
@@ -27,9 +28,12 @@ const ServiceAgreementForm = ({ onComplete }) => {
   const handleSubmit = (e) => {
     e.preventDefault();
 
-    console.log("Submitted form:", formData);
-
-    onComplete();
+    try {
+      onComplete(createPartner(Object.fromEntries(Object.entries(formData).map(([k,v])=>[k,v.trim()]))));
+    } catch (error) {
+      console.error("Unable to save partner:", error);
+      alert("Unable to save your submission. Please try again.");
+    }
   };
 
   return (
@@ -40,7 +44,7 @@ const ServiceAgreementForm = ({ onComplete }) => {
             <p className="left-card-eyebrow">WELCOME TO</p>
 
             <h1>
-              <span> BookHarvest Partner Portal.</span>
+              <span> Book Harvest Partner Portal</span>
             </h1>
 
             <p className="left-card-description">
@@ -67,10 +71,10 @@ const ServiceAgreementForm = ({ onComplete }) => {
                       Participating organization name
                     </label>
 
-                    <input
+                    <input required
                       id="organizationName"
                       name="organizationName"
-                      type="text"
+                      type="text" pattern=".*\S.*"
                       value={formData.organizationName}
                       onChange={handleChange}
                       placeholder="Organization name"
@@ -82,7 +86,7 @@ const ServiceAgreementForm = ({ onComplete }) => {
                       Number of participating sites
                     </label>
 
-                    <input
+                    <input required
                       id="numberOfSites"
                       name="numberOfSites"
                       type="number"
@@ -97,7 +101,7 @@ const ServiceAgreementForm = ({ onComplete }) => {
                       Total number of enrolled students
                     </label>
 
-                    <input
+                    <input required
                       id="totalStudents"
                       name="totalStudents"
                       type="number"
@@ -112,7 +116,7 @@ const ServiceAgreementForm = ({ onComplete }) => {
                       Preferred delivery date
                     </label>
 
-                    <input
+                    <input required
                       id="preferredDeliveryDate"
                       name="preferredDeliveryDate"
                       type="date"
@@ -130,10 +134,10 @@ const ServiceAgreementForm = ({ onComplete }) => {
                   <div className="form-field">
                     <label htmlFor="signerFirstName">First name</label>
 
-                    <input
+                    <input required
                       id="signerFirstName"
                       name="signerFirstName"
-                      type="text"
+                      type="text" pattern=".*\S.*"
                       value={formData.signerFirstName}
                       onChange={handleChange}
                     />
@@ -142,10 +146,10 @@ const ServiceAgreementForm = ({ onComplete }) => {
                   <div className="form-field">
                     <label htmlFor="signerLastName">Last name</label>
 
-                    <input
+                    <input required
                       id="signerLastName"
                       name="signerLastName"
-                      type="text"
+                      type="text" pattern=".*\S.*"
                       value={formData.signerLastName}
                       onChange={handleChange}
                     />
@@ -154,10 +158,10 @@ const ServiceAgreementForm = ({ onComplete }) => {
                   <div className="form-field full-width">
                     <label htmlFor="signerTitle">Title</label>
 
-                    <input
+                    <input required
                       id="signerTitle"
                       name="signerTitle"
-                      type="text"
+                      type="text" pattern=".*\S.*"
                       value={formData.signerTitle}
                       onChange={handleChange}
                     />
@@ -166,7 +170,7 @@ const ServiceAgreementForm = ({ onComplete }) => {
                   <div className="form-field">
                     <label htmlFor="signerPhone">Phone number</label>
 
-                    <input
+                    <input required
                       id="signerPhone"
                       name="signerPhone"
                       type="tel"
@@ -179,7 +183,7 @@ const ServiceAgreementForm = ({ onComplete }) => {
                   <div className="form-field">
                     <label htmlFor="signerEmail">Primary email address</label>
 
-                    <input
+                    <input required
                       id="signerEmail"
                       name="signerEmail"
                       type="email"

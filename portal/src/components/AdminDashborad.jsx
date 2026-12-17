@@ -1,462 +1,47 @@
-import { useMemo, useState } from "react";
-import "../AdminDashboard.css";
+import {useState} from 'react'
+import ExportButtons from './ExportButtons'
+import MaterialsSummary from './MaterialsSummary'
+import {journey,record,stages,stagePatch} from '../lib/records'
+import {calculateMaterials} from '../lib/calc'
 
-const partners = [
-  {
-    id: 1,
-    organization: "Maplewood Unified School District",
-    currentStage: "Awaiting Payment",
-    paymentStatus: "Invoiced",
-    sites: 6,
-    primaryContact: "Ashley Nakamura",
-    email: "ashley@maplewood.org",
-    phone: "(919) 555-0148",
-    studentCount: 820,
-    programYear: "2026",
-    internalOwner: "Danielle Price",
-    shippingAddress: "1450 Maplewood Drive, Durham, NC",
-    lastUpdated: "2 hours ago",
-    needsAttention: true,
-    attentionMessage: "Invoice has been open for 8 days",
-    documents: [
-      {
-        id: 1,
-        name: "Service Agreement",
-        type: "Agreement",
-        status: "Signed",
-        date: "July 14, 2026",
-      },
-      {
-        id: 2,
-        name: "Initial Invoice",
-        type: "Invoice",
-        status: "Awaiting Payment",
-        date: "July 18, 2026",
-      },
-      {
-        id: 3,
-        name: "Enrollment Form",
-        type: "Enrollment",
-        status: "Not Started",
-        date: "—",
-      },
-    ],
-    timeline: [
-      {
-        id: 1,
-        title: "Agreement Created",
-        date: "July 10",
-        status: "completed",
-      },
-      {
-        id: 2,
-        title: "Agreement Signed",
-        date: "July 14",
-        status: "completed",
-      },
-      {
-        id: 3,
-        title: "Invoice Generated",
-        date: "July 18",
-        status: "completed",
-      },
-      {
-        id: 4,
-        title: "Payment Received",
-        date: "Waiting",
-        status: "current",
-      },
-      {
-        id: 5,
-        title: "Enrollment Submitted",
-        date: "Upcoming",
-        status: "upcoming",
-      },
-      {
-        id: 6,
-        title: "Shipment Scheduled",
-        date: "Upcoming",
-        status: "upcoming",
-      },
-    ],
-    notes: [
-      {
-        id: 1,
-        text: "Ashley requested a copy of the invoice by email.",
-        author: "Danielle",
-        date: "Today",
-      },
-      {
-        id: 2,
-        text: "Partner may add one additional elementary school.",
-        author: "Ginger",
-        date: "July 22",
-      },
-    ],
-    activities: [
-      {
-        id: 1,
-        title: "Invoice generated",
-        date: "July 18 at 10:32 AM",
-      },
-      {
-        id: 2,
-        title: "Service agreement signed",
-        date: "July 14 at 4:10 PM",
-      },
-      {
-        id: 3,
-        title: "Primary contact information updated",
-        date: "July 12 at 9:20 AM",
-      },
-    ],
-  },
-  {
-    id: 2,
-    organization: "Durham Community Learning Center",
-    currentStage: "Enrollment",
-    paymentStatus: "Paid",
-    sites: 3,
-    primaryContact: "Jordan Ellis",
-    email: "jordan@durhamlearning.org",
-    phone: "(919) 555-0164",
-    studentCount: 460,
-    programYear: "2026",
-    internalOwner: "Ashley",
-    shippingAddress: "805 Holloway Street, Durham, NC",
-    lastUpdated: "Yesterday",
-    needsAttention: true,
-    attentionMessage: "Enrollment information is incomplete",
-    documents: [
-      {
-        id: 1,
-        name: "Service Agreement",
-        type: "Agreement",
-        status: "Signed",
-        date: "July 6, 2026",
-      },
-      {
-        id: 2,
-        name: "Initial Invoice",
-        type: "Invoice",
-        status: "Paid",
-        date: "July 9, 2026",
-      },
-      {
-        id: 3,
-        name: "Enrollment Form",
-        type: "Enrollment",
-        status: "In Progress",
-        date: "July 24, 2026",
-      },
-    ],
-    timeline: [
-      {
-        id: 1,
-        title: "Agreement Created",
-        date: "July 3",
-        status: "completed",
-      },
-      {
-        id: 2,
-        title: "Agreement Signed",
-        date: "July 6",
-        status: "completed",
-      },
-      {
-        id: 3,
-        title: "Invoice Generated",
-        date: "July 7",
-        status: "completed",
-      },
-      {
-        id: 4,
-        title: "Payment Received",
-        date: "July 9",
-        status: "completed",
-      },
-      {
-        id: 5,
-        title: "Enrollment Submitted",
-        date: "In progress",
-        status: "current",
-      },
-      {
-        id: 6,
-        title: "Shipment Scheduled",
-        date: "Upcoming",
-        status: "upcoming",
-      },
-    ],
-    notes: [],
-    activities: [
-      {
-        id: 1,
-        title: "Enrollment form opened",
-        date: "July 24 at 2:15 PM",
-      },
-      {
-        id: 2,
-        title: "Payment marked as received",
-        date: "July 9 at 11:40 AM",
-      },
-    ],
-  },
-  {
-    id: 3,
-    organization: "Oak Grove Elementary Network",
-    currentStage: "Ready for Shipment",
-    paymentStatus: "Paid",
-    sites: 4,
-    primaryContact: "Maya Johnson",
-    email: "maya@oakgrove.org",
-    phone: "(919) 555-0122",
-    studentCount: 610,
-    programYear: "2026",
-    internalOwner: "Charlia",
-    shippingAddress: "2820 Oak Grove Road, Durham, NC",
-    lastUpdated: "Today",
-    needsAttention: false,
-    attentionMessage: "",
-    documents: [
-      {
-        id: 1,
-        name: "Service Agreement",
-        type: "Agreement",
-        status: "Signed",
-        date: "June 28, 2026",
-      },
-      {
-        id: 2,
-        name: "Initial Invoice",
-        type: "Invoice",
-        status: "Paid",
-        date: "July 2, 2026",
-      },
-      {
-        id: 3,
-        name: "Enrollment Form",
-        type: "Enrollment",
-        status: "Submitted",
-        date: "July 20, 2026",
-      },
-    ],
-    timeline: [
-      {
-        id: 1,
-        title: "Agreement Created",
-        date: "June 24",
-        status: "completed",
-      },
-      {
-        id: 2,
-        title: "Agreement Signed",
-        date: "June 28",
-        status: "completed",
-      },
-      {
-        id: 3,
-        title: "Invoice Generated",
-        date: "June 29",
-        status: "completed",
-      },
-      {
-        id: 4,
-        title: "Payment Received",
-        date: "July 2",
-        status: "completed",
-      },
-      {
-        id: 5,
-        title: "Enrollment Submitted",
-        date: "July 20",
-        status: "completed",
-      },
-      {
-        id: 6,
-        title: "Shipment Scheduled",
-        date: "Ready",
-        status: "current",
-      },
-    ],
-    notes: [],
-    activities: [
-      {
-        id: 1,
-        title: "Partner marked ready for shipment",
-        date: "Today at 9:10 AM",
-      },
-      {
-        id: 2,
-        title: "Enrollment reviewed",
-        date: "Yesterday at 3:30 PM",
-      },
-    ],
-  },
-  {
-    id: 4,
-    organization: "Bright Futures Charter Academy",
-    currentStage: "Awaiting Signature",
-    paymentStatus: "Not Invoiced",
-    sites: 2,
-    primaryContact: "Elena Rodriguez",
-    email: "elena@brightfutures.org",
-    phone: "(919) 555-0190",
-    studentCount: 290,
-    programYear: "2026",
-    internalOwner: "Ginger",
-    shippingAddress: "410 Foster Avenue, Durham, NC",
-    lastUpdated: "3 days ago",
-    needsAttention: true,
-    attentionMessage: "Agreement has not been signed",
-    documents: [
-      {
-        id: 1,
-        name: "Service Agreement",
-        type: "Agreement",
-        status: "Awaiting Signature",
-        date: "July 21, 2026",
-      },
-    ],
-    timeline: [
-      {
-        id: 1,
-        title: "Agreement Created",
-        date: "July 21",
-        status: "completed",
-      },
-      {
-        id: 2,
-        title: "Agreement Signed",
-        date: "Waiting",
-        status: "current",
-      },
-      {
-        id: 3,
-        title: "Invoice Generated",
-        date: "Upcoming",
-        status: "upcoming",
-      },
-      {
-        id: 4,
-        title: "Payment Received",
-        date: "Upcoming",
-        status: "upcoming",
-      },
-      {
-        id: 5,
-        title: "Enrollment Submitted",
-        date: "Upcoming",
-        status: "upcoming",
-      },
-      {
-        id: 6,
-        title: "Shipment Scheduled",
-        date: "Upcoming",
-        status: "upcoming",
-      },
-    ],
-    notes: [],
-    activities: [
-      {
-        id: 1,
-        title: "Signature reminder sent",
-        date: "Yesterday at 1:20 PM",
-      },
-      {
-        id: 2,
-        title: "Service agreement created",
-        date: "July 21 at 10:05 AM",
-      },
-    ],
-  },
-];
-
-const filters = [
-  "All",
-  "Awaiting Signature",
-  "Payment",
-  "Enrollment",
-  "Shipping",
-  "Completed",
-];
-
-function AdminDashboard() {
-  const [selectedPartner, setSelectedPartner] = useState(null);
-  const [selectedFilter, setSelectedFilter] = useState("All");
-  const [searchTerm, setSearchTerm] = useState("");
-
-  const filteredPartners = useMemo(() => {
-    return partners.filter((partner) => {
-      const matchesSearch =
-        partner.organization.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        partner.primaryContact.toLowerCase().includes(searchTerm.toLowerCase());
-
-      let matchesFilter = true;
-
-      if (selectedFilter === "Awaiting Signature") {
-        matchesFilter = partner.currentStage === "Awaiting Signature";
-      }
-
-      if (selectedFilter === "Payment") {
-        matchesFilter =
-          partner.currentStage === "Awaiting Payment" ||
-          partner.paymentStatus === "Invoiced";
-      }
-
-      if (selectedFilter === "Enrollment") {
-        matchesFilter = partner.currentStage === "Enrollment";
-      }
-
-      if (selectedFilter === "Shipping") {
-        matchesFilter = partner.currentStage === "Ready for Shipment";
-      }
-
-      if (selectedFilter === "Completed") {
-        matchesFilter = partner.currentStage === "Completed";
-      }
-
-      return matchesSearch && matchesFilter;
-    });
-  }, [searchTerm, selectedFilter]);
-
-  if (selectedPartner) {
-    return (
-      <PartnerDetails
-        partner={selectedPartner}
-        onBack={() => setSelectedPartner(null)}
-      />
-    );
+const filters=['All','Priority','Agreements','Awaiting Signature','Payment','Enrollment','Shipping','Survey','Completed']
+function matches(p,f){
+  if(f==='All')return true
+  if(f==='Priority')return p.needsAttention
+  if(f==='Agreements')return stages.indexOf(p.currentStage)<2
+  if(f==='Payment')return p.currentStage==='Awaiting Payment'
+  if(f==='Shipping')return ['Ready for Shipment','Materials Preparation'].includes(p.currentStage)
+  return p.currentStage===f
+}
+function AdminDashboard({partners,update,remove,preview}){
+  const [id,select]=useState(null)
+  const [filter,setFilter]=useState('All')
+  const [query,search]=useState('')
+  const [overview,show]=useState(true)
+  const current=partners.find(p=>p.id===id)
+  const visible=partners.filter(p=>matches(p,filter)&&[p.organization,p.primaryContact,p.email,p.phone].some(s=>s?.toLowerCase().includes(query.trim().toLowerCase())))
+  const books=partners.reduce((sum,p)=>sum+(p.locations?.length?calculateMaterials(record(p)).totalBooks:Math.ceil(p.studentCount*(p.studentCount>=1000?10.5:10))),0)
+  function go(f){
+    select(null);setFilter(f==='Overview'?'All':f);search('');show(f==='Overview');window.scrollTo(0,0)
   }
-
-  return (
-    <div className="admin-dashboard-page">
-      <AdminSidebar />
-
-      <main className="admin-main">
-        <section className="admin-top-grid">
-          <OperationsOverview />
-
-          <NeedsAttention
-            partners={partners}
-            onSelectPartner={setSelectedPartner}
-          />
-        </section>
-
-        <PartnerPipeline
-          partners={filteredPartners}
-          selectedFilter={selectedFilter}
-          setSelectedFilter={setSelectedFilter}
-          searchTerm={searchTerm}
-          setSearchTerm={setSearchTerm}
-          onSelectPartner={setSelectedPartner}
-        />
-      </main>
-    </div>
-  );
+  function open(p){select(p.id);window.scrollTo(0,0)}
+  const sidebar=<AdminSidebar go={go} filter={overview&&!current?'Overview':filter} books={books}/>
+  if(current)return <PartnerDetails key={id} partner={current} sidebar={sidebar} preview={preview}
+    save={(patch,title)=>update(current,patch,title)} onBack={()=>select(null)} remove={()=>remove(current)}/>
+  return <div className="admin-dashboard-page">
+    {sidebar}
+    <main className="admin-main">
+      {overview&&<section className="admin-top-grid">
+        <OperationsOverview partners={partners} go={go} books={books}/>
+        <NeedsAttention partners={partners} onSelectPartner={open} go={go}/>
+      </section>}
+      <PartnerPipeline all={partners} partners={visible} selectedFilter={filter} setSelectedFilter={setFilter}
+        searchTerm={query} setSearchTerm={search} onSelectPartner={open}/>
+    </main>
+  </div>
 }
 
-function AdminSidebar() {
+function AdminSidebar({go,filter,books}) {
   return (
     <aside className="admin-sidebar">
       <div className="admin-brand">
@@ -474,54 +59,11 @@ function AdminSidebar() {
 
       <nav className="admin-navigation">
         <p className="admin-navigation-label">OPERATIONS</p>
-
-        <button className="admin-navigation-item active">
-          <span>▦</span>
-          Overview
-        </button>
-
-        <button className="admin-navigation-item">
-          <span>♙</span>
-          Partners
-        </button>
-
-        <button className="admin-navigation-item">
-          <span>▧</span>
-          Agreements
-        </button>
-
-        <button className="admin-navigation-item">
-          <span>$</span>
-          Invoices
-        </button>
-
-        <button className="admin-navigation-item">
-          <span>▱</span>
-          Shipments
-        </button>
-
-        <p className="admin-navigation-label workspace-label">WORKSPACE</p>
-
-        <button className="admin-navigation-item">
-          <span>⚙</span>
-          Settings
-        </button>
-
-        <button className="admin-navigation-item">
-          <span>?</span>
-          Help
-        </button>
+        {[['Overview','Overview','▦'],['All','Partners','♙'],['Agreements','Agreements','▤'],['Payment','Invoices','$'],['Shipping','Shipments','▱'],['Survey','Surveys','✓']].map(([key,label,icon])=>
+          <button key={key} className={'admin-navigation-item '+(key===filter?'active':'')} onClick={()=>go(key)}><span aria-hidden="true">{icon}</span>{label}</button>)}
       </nav>
-
-      <div className="admin-sidebar-impact">
-        <strong>187,400 books</strong>
-        <p>placed in children's hands this program year.</p>
-
-        <div className="impact-progress">
-          <div className="impact-progress-value" />
-        </div>
-      </div>
-
+<div className="admin-sidebar-impact">
+        <strong>{books.toLocaleString()} books</strong><p>estimated across partner records</p></div>
       <div className="admin-profile">
         <div className="admin-avatar">DP</div>
 
@@ -534,15 +76,16 @@ function AdminSidebar() {
   );
 }
 
-function OperationsOverview() {
+
+function OperationsOverview({partners,go,books}) {
   return (
     <section className="operations-overview-card">
-      <p className="overview-date">TUESDAY, JULY 28</p>
+      <p className="overview-date">{new Date().toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'}).toUpperCase()}</p>
 
-      <h2>Good morning, Danielle.</h2>
+      <h2>Welcome, Danielle.</h2>
 
       <p className="overview-message">
-        Seven partners need your attention today.
+        Partners needing attention · {partners.filter(p=>p.needsAttention).length}
       </p>
 
       <div className="overview-status-list">
@@ -552,7 +95,7 @@ function OperationsOverview() {
             Awaiting signature
           </div>
 
-          <strong>5</strong>
+          <strong>{partners.filter(p=>p.currentStage==="Awaiting Signature").length}</strong>
         </div>
 
         <div className="overview-status-row">
@@ -561,7 +104,7 @@ function OperationsOverview() {
             Outstanding invoices
           </div>
 
-          <strong>7</strong>
+          <strong>{partners.filter(p=>p.currentStage==="Awaiting Payment").length}</strong>
         </div>
 
         <div className="overview-status-row">
@@ -570,7 +113,7 @@ function OperationsOverview() {
             Pending enrollment
           </div>
 
-          <strong>4</strong>
+          <strong>{partners.filter(p=>p.currentStage==="Enrollment").length}</strong>
         </div>
 
         <div className="overview-status-row">
@@ -579,26 +122,26 @@ function OperationsOverview() {
             Ready for shipment
           </div>
 
-          <strong>3</strong>
+          <strong>{partners.filter(p=>p.currentStage==="Ready for Shipment").length}</strong>
         </div>
       </div>
 
       <div className="overview-bottom">
-        <button className="primary-admin-button">
+        <button className="primary-admin-button" onClick={()=>go("Priority")}>
           Review Priority Tasks
           <span>→</span>
         </button>
 
         <div className="overview-impact">
-          <strong>18,240</strong>
-          <p>books will reach children this week</p>
+          <strong>{books.toLocaleString()}</strong>
+          <p>estimated books</p>
         </div>
       </div>
     </section>
   );
 }
 
-function NeedsAttention({ partners, onSelectPartner }) {
+function NeedsAttention({ partners, onSelectPartner,go }) {
   const attentionPartners = partners.filter(
     (partner) => partner.needsAttention,
   );
@@ -633,12 +176,12 @@ function NeedsAttention({ partners, onSelectPartner }) {
         ))}
       </div>
 
-      <button className="text-button">View all priority tasks</button>
+      <button className="text-button" onClick={()=>go("Priority")}>View all priority tasks</button>
     </section>
   );
 }
 
-function PartnerPipeline({
+function PartnerPipeline({ all,
   partners,
   selectedFilter,
   setSelectedFilter,
@@ -652,7 +195,7 @@ function PartnerPipeline({
         <div>
           <p className="section-eyebrow">PARTNER MANAGEMENT</p>
           <h2>Partner Pipeline</h2>
-          <p>Every organization currently moving through the program.</p>
+          <p>{partners.length} of {all.length} organizations</p>
         </div>
 
         <label className="partner-search">
@@ -665,6 +208,11 @@ function PartnerPipeline({
             onChange={(event) => setSearchTerm(event.target.value)}
           />
         </label>
+      </div>
+
+      <div className="bh-actions">
+        <button className="primary-admin-button" onClick={()=>location.hash='#/add'}>Add partner</button>
+        <ExportButtons partners={all.map(p=>record(p,true))} audience="staff" includeNotes pdfLabel="Export all PDF" wordLabel="Export all Word"/>
       </div>
 
       <div className="pipeline-filters">
@@ -750,9 +298,11 @@ function StatusBadge({ status }) {
   );
 }
 
-function PartnerDetails({ partner, onBack }) {
+
+function PartnerDetails({ partner, onBack,save,remove,preview,sidebar }) {
   const [noteText, setNoteText] = useState("");
-  const [notes, setNotes] = useState(partner.notes);
+  const [editing,setEditing]=useState(false);
+  const notes=partner.notes;
 
   function addNote() {
     if (!noteText.trim()) {
@@ -763,17 +313,17 @@ function PartnerDetails({ partner, onBack }) {
       id: Date.now(),
       text: noteText,
       author: "Danielle",
-      date: "Just now",
+      date: new Date().toLocaleString(),createdAt:new Date().toISOString(),
     };
 
-    setNotes((currentNotes) => [newNote, ...currentNotes]);
+    if(!save({notes:[newNote,...notes]}))return;
 
     setNoteText("");
   }
 
   return (
     <div className="admin-dashboard-page">
-      <AdminSidebar />
+      {sidebar}
 
       <main className="partner-details-main">
         <button className="back-button" onClick={onBack}>
@@ -796,23 +346,23 @@ function PartnerDetails({ partner, onBack }) {
           </div>
 
           <div className="partner-header-actions">
-            <button className="secondary-admin-button">Edit Partner</button>
+            <button className="secondary-admin-button" onClick={()=>setEditing(true)}>Edit Partner</button>
 
-            <button className="primary-admin-button">Send Reminder</button>
+            <button className="primary-admin-button" onClick={()=>preview(partner.id)}>Partner Portal</button>
           </div>
         </header>
 
         <div className="partner-details-grid">
-          <PartnerInformation partner={partner} />
+          {editing?<Editor p={partner} save={save} close={()=>setEditing(false)}/>:<PartnerInformation partner={partner} />}
 
-          <QuickActions />
+          <QuickActions p={partner} save={save} remove={remove}/>
 
-          <PartnerDocuments documents={partner.documents} />
+          <section className="partner-detail-card documents-card"><h2>Estimated materials</h2><MaterialsSummary partner={record(partner)}/>{partner.locations?.map((s,i)=><p key={i}>{s.name} · {s.address}</p>)}{partner.documents.length>0&&<details><summary>Document history</summary>{partner.documents.map(d=><p key={d.id}>{d.name} · {d.status} · {d.date}</p>)}</details>}{partner.surveyComment&&<><h3>Survey response</h3><p>{partner.surveyComment}</p></>}</section>
 
-          <WorkflowTimeline timeline={partner.timeline} />
+          <WorkflowTimeline timeline={journey(partner)} />
 
           <InternalNotes
-            notes={notes}
+            notes={notes} deleteNote={id=>{if(confirm("Delete this note?"))save({notes:notes.filter(n=>n.id!==id)})}}
             noteText={noteText}
             setNoteText={setNoteText}
             onAddNote={addNote}
@@ -834,7 +384,7 @@ function PartnerInformation({ partner }) {
           <h2>Partner Information</h2>
         </div>
 
-        <button className="small-text-button">Edit</button>
+
       </div>
 
       <div className="partner-information-grid">
@@ -843,7 +393,7 @@ function PartnerInformation({ partner }) {
           value={partner.primaryContact}
         />
 
-        <InformationItem label="Email" value={partner.email} />
+        <InformationItem label="Signer title" value={partner.signerTitle||"—"}/><InformationItem label="Preferred delivery" value={partner.preferredDeliveryDate||"—"}/><InformationItem label="Payment" value={partner.paymentStatus}/><InformationItem label="Email" value={partner.email} />
 
         <InformationItem label="Phone" value={partner.phone} />
 
@@ -852,7 +402,7 @@ function PartnerInformation({ partner }) {
         <InformationItem label="Number of Sites" value={partner.sites} />
 
         <InformationItem
-          label="Expected Students"
+          label="Students"
           value={partner.studentCount}
         />
 
@@ -877,82 +427,41 @@ function InformationItem({ label, value, wide = false }) {
   );
 }
 
-function QuickActions() {
-  return (
-    <section className="partner-detail-card quick-actions-card">
-      <div className="detail-card-header">
-        <div>
-          <p className="section-eyebrow">SHORTCUTS</p>
-          <h2>Quick Actions</h2>
-        </div>
-      </div>
-
-      <div className="quick-action-list">
-        <button>
-          <span>＋</span>
-          Generate Invoice
-        </button>
-
-        <button>
-          <span>✉</span>
-          Send Reminder
-        </button>
-
-        <button>
-          <span>⇧</span>
-          Upload Document
-        </button>
-
-        <button>
-          <span>✓</span>
-          Mark Payment Received
-        </button>
-
-        <button>
-          <span>▣</span>
-          Send Enrollment Form
-        </button>
-      </div>
-    </section>
-  );
+function QuickActions({p,save,remove}){
+  const position=stages.indexOf(p.currentStage)
+  function move(offset){
+    const stage=stages[position+offset]
+    if(stage)save(stagePatch(stage),'Moved to '+stage)
+  }
+  return <section className="partner-detail-card quick-actions-card">
+    <p className="section-eyebrow">STAFF RECORD</p>
+    <h2>Quick Actions</h2>
+    <ExportButtons partners={[record(p,true)]} audience="staff" includeNotes/>
+    <p>Staff exports include internal notes.</p>
+    <div className="quick-action-list">
+      {position<stages.length-1&&<button onClick={()=>move(1)}>{position===2?'Mark payment received':'Advance to '+stages[position+1]}</button>}
+      {position>0&&<button onClick={()=>move(-1)}>Back to {stages[position-1]}</button>}
+      <button onClick={()=>save({needsAttention:!p.needsAttention,attentionMessage:'Staff follow-up'},'Priority updated')}>{p.needsAttention?'Clear priority':'Flag for follow-up'}</button>
+      <button className="bh-danger" onClick={remove}>Remove partner</button>
+    </div>
+  </section>
 }
-
-function PartnerDocuments({ documents }) {
-  return (
-    <section className="partner-detail-card documents-card">
-      <div className="detail-card-header">
-        <div>
-          <p className="section-eyebrow">FILES</p>
-          <h2>Documents</h2>
-        </div>
-
-        <button className="small-text-button">Upload Document</button>
-      </div>
-
-      <div className="documents-grid">
-        {documents.map((document) => (
-          <article className="document-card" key={document.id}>
-            <div className="document-card-top">
-              <span className="document-icon">▤</span>
-
-              <StatusBadge status={document.status} />
-            </div>
-
-            <div>
-              <p>{document.type}</p>
-              <h3>{document.name}</h3>
-              <small>{document.date}</small>
-            </div>
-
-            <div className="document-actions">
-              <button>View</button>
-              <button>Download</button>
-            </div>
-          </article>
-        ))}
-      </div>
-    </section>
-  );
+function Editor({p,save,close}){
+  const fields={organization:'Organization',primaryContact:'Primary contact',signerTitle:'Signer title',email:'Email',phone:'Phone',internalOwner:'Internal owner',shippingAddress:'Shipping address',preferredDeliveryDate:'Preferred delivery'}
+  function submit(e){
+    e.preventDefault()
+    const patch=Object.fromEntries([...new FormData(e.target)].map(([k,v])=>[k,v.trim()]))
+    if(!patch.organization||!patch.primaryContact)return
+    if(patch.preferredDeliveryDate)patch.programYear=patch.preferredDeliveryDate.slice(0,4)
+    if(save(patch,'Partner details updated'))close()
+  }
+  return <form className="partner-detail-card partner-information-card" onSubmit={submit}>
+    <h2>Edit partner</h2>
+    {Object.entries(fields).map(([name,label])=><label key={name} className="field">{label}
+      <input name={name} type={name==='email'?'email':name==='preferredDeliveryDate'?'date':'text'} required={['organization','primaryContact','email'].includes(name)} defaultValue={p[name]||''}/></label>)}
+    <button className="primary-admin-button">Save changes</button>
+    <button type="button" className="secondary-admin-button" onClick={close}>Cancel</button>
+  </form>
 }
 
 function WorkflowTimeline({ timeline }) {
@@ -989,7 +498,7 @@ function WorkflowTimeline({ timeline }) {
   );
 }
 
-function InternalNotes({ notes, noteText, setNoteText, onAddNote }) {
+function InternalNotes({ notes, deleteNote, noteText, setNoteText, onAddNote }) {
   return (
     <section className="partner-detail-card internal-notes-card">
       <div className="detail-card-header">
@@ -1018,7 +527,7 @@ function InternalNotes({ notes, noteText, setNoteText, onAddNote }) {
 
             <div>
               <strong>{note.author}</strong>
-              <span>{note.date}</span>
+              <span>{note.date}</span><button className="small-text-button" onClick={()=>deleteNote(note.id)}>Delete note</button>
             </div>
           </article>
         ))}
